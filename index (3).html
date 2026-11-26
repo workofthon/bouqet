@@ -219,7 +219,7 @@ addEventListener('keydown',e=>{const k=e.key;if(k==' '){on=!on;e.preventDefault(
 let nextMsg=false;cv.addEventListener('pointerdown',()=>nextMsg=true);
 
 // ===== MUSIK =====
-const MUSIC_URL = Q.get('music') ?? 'music2.mp3';   // bisa juga ?music=link.mp3
+const MUSIC_URL = Q.get('music') ?? 'music2.mpeg';   // bisa juga ?music=link.mp3
 const bgm = new Audio(MUSIC_URL);
 bgm.loop = true;
 bgm.volume = 0.6;
