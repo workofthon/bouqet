@@ -11,11 +11,11 @@ canvas{position:fixed;left:0;top:0;display:block;touch-action:manipulation;-webk
 // ====== EDIT DI SINI (atau lewat URL: ?to=nama&from=kamu&msg=pesan&intro=0) ======
 const Q=new URLSearchParams(location.search);
 const TO=Q.get('to')??'Kansa Esteh', FROM=Q.get('from')??'Morwen Edlr';
-const SIG=Q.get('sig')??('SEMOGA SUKAAA YAA, from '+FROM+',,,');
+const SIG=Q.get('sig')??('semoga lu suka nyak, from '+FROM+',,,');
 let MSGS=["Thank you for being my friend, and for being so patient with all my annoying behavior. I really appreciate you.",
-    "UTBK is coming, but you've got this. All your hard work will pay off, so keep going and believe in yourself!",
-    "No water, no sunlight, just a little code and a lot of cheering for you. Good luck, Kansa!",
-    "Rest when you're tired, but don't give up. I'm rooting for you all the way,,,"];
+    "UTBK is coming, but you've got this. All your hard work will pay off, so keep going and believe in urself.",
+    "No water, no sunlight, just a little code and a lot of cheering for you. Good luck, esteh!",
+    "Rest when you're tired, but don't give up. I'm rooting for you all the way..."];
 if(Q.get('msg'))MSGS=[Q.get('msg')];
 const INTRO=Q.get('intro')!=='0', SPIN=+(Q.get('spin')||.55), TILT=.30, CAM=+(Q.get('cam')||4);
 // =================================================================================
