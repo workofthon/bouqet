@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Little Something for You ♡</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ffc2d6;--rose:#e8759f;--cream:#fff8ee;--blue:#c9e7ff;--lav:#dccdfb;--ink:#5b476b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Fredoka,"Trebuchet MS",sans-serif;color:var(--ink);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;background:linear-gradient(135deg,#ffe0ec,var(--cream),var(--blue),var(--lav));background-size:300% 300%;animation:bg 14s ease infinite;overflow-x:hidden;text-align:center}
+@keyframes bg{50%{background-position:100% 100%}}
+#deco{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#deco span{position:absolute;bottom:-40px;animation:rise linear infinite;opacity:.6;color:var(--rose)}
+@keyframes rise{to{transform:translateY(-115vh) rotate(360deg)}}
+#progress{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;justify-content:center;position:relative}
+#progress span{font-size:12px;padding:5px 10px;border-radius:20px;background:#fff9}
+#progress .on{background:var(--rose);color:#fff}
+#progress .done{background:var(--lav)}
+.screen{display:none;position:relative;width:100%;max-width:460px;background:#fffc;border-radius:28px;padding:24px 18px;box-shadow:0 10px 30px #b58ac633}
+.screen.active{display:block;animation:in .6s ease}
+@keyframes in{from{opacity:0;transform:translateY(20px) scale(.97)}}
+h1{font-size:2rem;margin-bottom:10px}
+h2{margin-bottom:8px}
+p{margin:8px 0;line-height:1.5}
+button{font:600 1rem Fredoka,sans-serif;color:var(--ink);background:var(--pink);border:0;border-radius:30px;padding:11px 24px;cursor:pointer;box-shadow:0 4px 0 #e39ab4;transition:transform .15s}
+button:hover{transform:translateY(-2px)}
+button:active{transform:translateY(2px);box-shadow:none}
+.hidden{display:none!important}
+#startBtn{margin-top:14px;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.big{font-size:3.5rem}
+
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.card{aspect-ratio:1;padding:0;background:none;box-shadow:none;perspective:600px}
+.card:hover,.card:active{transform:none}
+.inner{display:block;position:relative;width:100%;height:100%;transition:transform .4s;transform-style:preserve-3d}
+.card.open .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-size:2rem;background:var(--lav)}
+.back{background:#fff;border:3px solid var(--pink);transform:rotateY(180deg)}
+
+#word{font-size:2rem;letter-spacing:8px;margin:14px 0}
+#guess{font:1.1rem Fredoka,sans-serif;width:150px;padding:10px;border-radius:20px;border:3px solid var(--lav);text-align:center;color:var(--ink);margin-right:6px}
+
+#sky{position:relative;height:340px;border-radius:20px;background:linear-gradient(var(--blue),var(--cream));overflow:hidden;margin:10px 0;touch-action:manipulation}
+.balloon{position:absolute;top:100%;width:54px;height:66px;border-radius:50%;box-shadow:inset -8px -8px 0 #0001,inset 8px 8px 0 #fff5;animation:float linear forwards;cursor:pointer}
+.balloon::after{content:"";position:absolute;left:26px;top:66px;width:1px;height:22px;background:#99889988}
+@keyframes float{to{transform:translateY(-440px)}}
+.bit{position:absolute;pointer-events:none;animation:burst .6s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
+
+#envWrap{cursor:pointer;width:240px;height:160px;margin:80px auto 30px;position:relative;background:none;box-shadow:none;padding:0;display:block;animation:bob 2.5s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -8px}}
+.env,.paper,.flap,.front,.seal{position:absolute;display:block}
+.env{inset:0;background:#e9a6c0;border-radius:10px}
+.paper{left:18px;right:18px;top:15px;height:130px;background:var(--cream);border-radius:8px;z-index:1;transition:transform .8s .5s;font-size:2rem;padding-top:20px}
+.front{inset:0;background:var(--pink);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);border-radius:10px;z-index:2}
+.flap{left:0;top:0;width:100%;height:95px;background:#f7accb;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s,z-index 0s .3s;z-index:3}
+.seal{left:100px;top:65px;width:40px;height:40px;line-height:40px;border-radius:50%;background:var(--rose);color:#fff;z-index:4;transition:opacity .3s}
+.opening .flap{transform:rotateX(180deg);z-index:0}
+.opening .paper{transform:translateY(-85px)}
+.opening .seal{opacity:0}
+#letter{background:var(--cream);border:3px dashed var(--pink);border-radius:18px;padding:22px 18px;text-align:left;font:1.3rem/1.6 Gaegu,cursive;white-space:pre-wrap;overflow-wrap:break-word;max-height:55vh;overflow-y:auto;animation:in .8s}
+#mute{position:fixed;top:12px;right:12px;padding:9px 13px;z-index:5}
+#replay{margin-top:16px}
+</style>
+</head>
+<body>
+<div id="deco"></div>
+<div id="progress"></div>
+
+<section class="screen active" id="s0">
+  <div class="big">💌</div>
+  <h1>Haloo Pin ^^</h1>
+  <p>I have something for you. Tapi ada beberapa rintangan yang harus dilewatin.</p>
+  <button id="startBtn">Mulai ✨</button>
+</section>
+
+<section class="screen" id="s1">
+  <h2>Find the match 🌸</h2>
+  <p>Moves: <b id="moves">0</b></p>
+  <div id="grid"></div>
+  <div id="win1" class="hidden"><p>Horeeee ketemu semua! 🎉</p><button data-go="2">Lanjutt ♡</button></div>
+</section>
+
+<section class="screen" id="s2">
+  <h2>Tebak Kata nya 🔤</h2>
+  <p id="count"></p>
+  <p id="clue"></p>
+  <div id="word"></div>
+  <p>Chances left: <b id="lives"></b></p>
+  <form id="form">
+    <input id="guess" maxlength="10" autocomplete="off" placeholder="letter or word">
+    <button id="submit">Submit</button>
+  </form>
+  <p id="msg"></p>
+  <button id="nextWord" class="hidden"></button>
+</section>
+
+<section class="screen" id="s3">
+  <h2>Pop the Balloons 🎈</h2>
+  <p>Score: <b id="score">0</b>/15 &nbsp; ⏰ <b id="time">30</b>s</p>
+  <div id="sky"></div>
+  <p id="msg3">Pecahin balonnya sebelum waktunya abis!</p>
+  <button id="go3">Siap? Mulai!</button>
+  <button id="toFinal" class="hidden" data-go="4">Buka hadiah mu</button>
+</section>
+
+<section class="screen" id="s4">
+  <div id="closed">
+    <h2>Ipin berhasil! ada yang nunggu buat dibuka nih...</h2>
+    <button id="envWrap" aria-label="Open the envelope">
+      <span class="env"></span><span class="paper">💗</span><span class="front"></span><span class="flap"></span><span class="seal">♡</span>
+    </button>
+    <p>Buka surat nya</p>
+  </div>
+  <div id="opened" class="hidden">
+    <div id="letter"></div>
+    <p id="noMusic" class="hidden">🎵 Music unavailable, but the letter is still yours ♡</p>
+    <button id="replay" class="hidden">Play again ↻</button>
+  </div>
+</section>
+
+<button id="mute" class="hidden" aria-label="Mute or unmute">🔊</button>
+<audio id="music" src="my-song.mp3" loop preload="auto"></audio>
+
+<script>
+// ===== CUSTOMIZE HERE =====
+const LETTER = `Hai, Ipin. ♡
+
+Akhirnya sampai juga di bagian ini wkwkwk. Setelah melewati tiga game kecil tadi, kamu pantas mendapatkan sesuatu yang lebih dari sekadar ucapan selamat.
+
+First of all, aku mau minta maaf.
+
+Maaf karena dulu aku pergi begitu saja tanpa pamit, tanpa penjelasan yang jelas, dan tanpa memikirkan bagaimana perasaanmu saat itu. Aku sadar seharusnya aku bisa menangani semuanya dengan cara yang lebih baik. Kamu ga seharusnya ditinggalkan dengan banyak pertanyaan yang bahkan ga sempat aku jawab. I'm genuinely sorry for that.
+
+Aku juga ga mau berpura-pura seolah kejadian itu ga pernah terjadi. Aku tahu mungkin ada hal yang masih membekas, dan aku ga akan memaksamu untuk lupain semuanya begitu aja.
+
+But, more than anything, aku mau bilang terima kasih.
+
+Terima kasih karena masih mau menerima aku kembali. Terima kasih karena bersedia berteman lagi denganku, dan sudah memberiku kesempatan kedua meskipun sebenarnya kamu ga punya kewajiban untuk melakukan itu.
+
+Jujur, aku sangat menghargai hal itu. Mungkin keliatannya sederhana, tapi buatku kesempatan yang kamu kasih ini berarti lebih dari yang bisa aku jelaskan lewat kata-kata.
+
+Aku senang kita bisa ngobrol lagi, bercanda lagi, dan berbagi cerita kecil seperti sekarang. I'm really happy that I get to know you again.
+
+Oh, satu hal lagi yang mungkin jarang aku sampaikan secara langsung.. aku sayang sama kamu, Pin. Aku peduli sama kamu, dan aku berharap kamu selalu punya alasan untuk tersenyum, bahkan di hari-hari yang terasa berat sekalipun.
+
+Aku ga tahu apakah web kecil ini bisa memperbaiki suasana hatimu atau membuat harimu jadi sedikit lebih baik. Tapi setidaknya, aku berharap ini bisa jadi salah satu hal kecil yang bikin kamu tersenyum hari ini.
+
+Semoga ke depannya ada lebih banyak hal baik yang datang ke hidupmu. Semoga kamu selalu dikelilingi orang-orang yang tulus, punya banyak kesempatan untuk bahagia, dan jangan terlalu maksain diri kamu sendiri yaa.
+Please take care of yourself, okay?
+
+Sekali lagi, terima kasih sudah memberiku kesempatan untuk kembali. Aku ga mau menganggap kesempatan ini sebagai sesuatu yang biasa saja, dan aku akan selalu menghargainya.
+
+I'm really glad we found our way back to being friends.
+
+With lots of love,
+Someone who's genuinely grateful to have you around.;`;
+const WORDS = [
+  {word: "PAYUNG", clue: "Aku baru dicari ketika langit mulai menjatuhkan sesuatu."},
+  {word: "SENJA", clue: "Aku datang saat siang berpamitan, sering dianggap indah meski hanya sebentar."},
+  {word: "KANGEN", clue: "Aku sering muncul ketika jarak memisahkan dua orang."}
+];
+const SYMBOLS = ["💖","🌸","⭐","🐱","🍓","🎀","🐰","🧁"];
+// ==========================
+
+const $ = id => document.getElementById(id);
+const music = $("music");
+const pick = a => a[Math.random() * a.length | 0];
+const show = (id, on) => $(id).classList.toggle("hidden", !on);
+
+for (let i = 0; i < 18; i++) {
+  const s = document.createElement("span");
+  s.textContent = pick(["♡","✦","✧","♥"]);
+  s.style.cssText = `left:${Math.random()*100}%;font-size:${12+Math.random()*20}px;animation-duration:${9+Math.random()*10}s;animation-delay:-${Math.random()*15}s`;
+  $("deco").appendChild(s);
+}
+
+function go(n) {
+  document.querySelectorAll(".screen").forEach((s, i) => s.classList.toggle("active", i === n));
+  $("progress").innerHTML = ["Start","Match","Words","Balloons","Letter"]
+    .map((t, i) => `<span class="${i === n ? "on" : i < n ? "done" : ""}">${t}</span>`).join("");
+  scrollTo(0, 0);
+  if (n === 1) startMemory();
+  if (n === 2) { wordIndex = 0; loadWord(); }
+  if (n === 3) resetBalloons();
+}
+$("startBtn").onclick = () => go(1);
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(+b.dataset.go));
+
+// ----- Game 1: memory -----
+function startMemory() {
+  let first = null, lock = false, moves = 0, pairs = 0;
+  const deck = [...SYMBOLS, ...SYMBOLS];
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.random() * (i + 1) | 0;
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  $("grid").innerHTML = "";
+  $("moves").textContent = 0;
+  show("win1", false);
+  deck.forEach(sym => {
+    const c = document.createElement("button");
+    c.className = "card";
+    c.innerHTML = `<span class="inner"><span class="face">♡</span><span class="face back">${sym}</span></span>`;
+    c.onclick = () => {
+      if (lock || c.classList.contains("open")) return;
+      c.classList.add("open");
+      if (!first) { first = {c, sym}; return; }
+      $("moves").textContent = ++moves;
+      if (first.sym === sym) {
+        first = null;
+        if (++pairs === 8) show("win1", true);
+      } else {
+        lock = true;
+        const other = first.c;
+        first = null;
+        setTimeout(() => {
+          c.classList.remove("open");
+          other.classList.remove("open");
+          lock = false;
+        }, 800);
+      }
+    };
+    $("grid").appendChild(c);
+  });
+}
+
+// ----- Game 2: words -----
+let wordIndex = 0, found = new Set(), lives = 5;
+function loadWord() {
+  found = new Set();
+  lives = 5;
+  $("count").textContent = `Word ${wordIndex + 1} of ${WORDS.length}`;
+  $("clue").textContent = "Clue: " + WORDS[wordIndex].clue;
+  $("msg").textContent = "";
+  $("guess").value = "";
+  $("guess").disabled = $("submit").disabled = false;
+  show("nextWord", false);
+  drawWord();
+}
+function drawWord() {
+  $("word").textContent = [...WORDS[wordIndex].word].map(l => found.has(l) ? l : "_").join("");
+  $("lives").textContent = "💗".repeat(lives) || "0";
+}
+function endWord(text, button, action) {
+  $("msg").textContent = text;
+  $("guess").disabled = $("submit").disabled = true;
+  $("nextWord").textContent = button;
+  $("nextWord").onclick = action;
+  show("nextWord", true);
+}
+$("form").onsubmit = e => {
+  e.preventDefault();
+  const g = $("guess").value.trim().toUpperCase();
+  const word = WORDS[wordIndex].word;
+  $("guess").value = "";
+  if (!/^[A-Z]+$/.test(g)) { $("msg").textContent = "Type a letter or a word (A–Z) ♡"; return; }
+  if (g === word) [...word].forEach(l => found.add(l));
+  else if (g.length === 1 && word.includes(g)) {
+    if (found.has(g)) { $("msg").textContent = "You already found that one!"; return; }
+    found.add(g);
+    $("msg").textContent = "Yes! Good guess ✨";
+  } else {
+    lives--;
+    $("msg").textContent = "salah! Bukan itu 🥺";
+  }
+  drawWord();
+  if ([...word].every(l => found.has(l))) {
+    const last = wordIndex === WORDS.length - 1;
+    endWord("Benar! 🎉", last ? "Lanjutt" : "Kata Selanjutnya →",
+      () => last ? go(3) : (wordIndex++, loadWord()));
+  } else if (lives === 0) {
+    endWord("Yah hatinya abis, coba mulai lagi", "Ulang", loadWord);
+  }
+};
+
+// ----- Game 3: balloons -----
+let score = 0, timeLeft = 30, timer, spawner;
+function stopBalloons() {
+  clearInterval(timer);
+  clearInterval(spawner);
+  $("sky").innerHTML = "";
+}
+function resetBalloons() {
+  stopBalloons();
+  score = 0;
+  timeLeft = 30;
+  $("score").textContent = 0;
+  $("time").textContent = 30;
+  $("msg3").textContent = "Pecahin balonnya sebelum waktunya abis!";
+  $("go3").textContent = "Siap? Mulai!";
+  show("go3", true);
+  show("toFinal", false);
+}
+$("go3").onclick = () => {
+  resetBalloons();
+  show("go3", false);
+  spawn();
+  spawner = setInterval(spawn, 500);
+  const end = Date.now() + 30000;
+  timer = setInterval(() => {
+    timeLeft = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    $("time").textContent = timeLeft;
+    if (!timeLeft) {
+      stopBalloons();
+      $("msg3").textContent = "Time's up! You've got this, try again ♡";
+      $("go3").textContent = "Retry";
+      show("go3", true);
+    }
+  }, 200);
+};
+function spawn() {
+  const b = document.createElement("div");
+  const color = pick(["#ff9fbd","#a8d8ff","#c8b0ff","#ffd98e","#a9e6c4"]);
+  b.className = "balloon";
+  b.style.cssText = `left:${Math.random()*(($("sky").clientWidth || 300)-54)}px;background:${color};animation-duration:${3+Math.random()*1.5}s`;
+  b.onanimationend = () => b.remove();
+  b.onpointerdown = () => {
+    if (score >= 15) return;
+    pop(b, color);
+    $("score").textContent = ++score;
+    if (score === 15) {
+      stopBalloons();
+      $("msg3").textContent = "ipin berhasil!! 🥳";
+      show("toFinal", true);
+    }
+  };
+  $("sky").appendChild(b);
+}
+function pop(b, color) {
+  const sky = $("sky"), r = b.getBoundingClientRect(), s = sky.getBoundingClientRect();
+  for (let i = 0; i < 8; i++) {
+    const p = document.createElement("span");
+    p.className = "bit";
+    p.textContent = i % 2 ? "✦" : "♥";
+    p.style.cssText = `left:${r.left-s.left+20}px;top:${r.top-s.top+25}px;color:${color};--x:${Math.cos(i*.785)*50}px;--y:${Math.sin(i*.785)*50}px`;
+    sky.appendChild(p);
+    setTimeout(() => p.remove(), 600);
+  }
+  b.remove();
+}
+
+// ----- Final letter -----
+let typing, opening = false, broken = false;
+function musicFailed() {
+  broken = true;
+  show("mute", false);
+  show("noMusic", true);
+}
+music.addEventListener("error", () => { broken = true; });
+$("envWrap").onclick = () => {
+  if (opening) return;
+  opening = true;
+  $("envWrap").classList.add("opening");
+  if (broken) musicFailed();
+  else {
+    music.muted = false;
+    $("mute").textContent = "🔊";
+    show("mute", true);
+    music.play().catch(musicFailed);
+  }
+  setTimeout(() => {
+    show("closed", false);
+    show("opened", true);
+    const chars = [...LETTER];
+    let i = 0;
+    $("letter").textContent = "";
+    typing = setInterval(() => {
+      $("letter").textContent += chars[i++] || "";
+      $("letter").scrollTop = $("letter").scrollHeight;
+      if (i >= chars.length) {
+        clearInterval(typing);
+        show("replay", true);
+      }
+    }, 45);
+  }, 1500);
+};
+$("mute").onclick = () => {
+  music.muted = !music.muted;
+  $("mute").textContent = music.muted ? "🔇" : "🔊";
+};
+$("replay").onclick = () => {
+  clearInterval(typing);
+  music.pause();
+  if (!broken) music.currentTime = 0;
+  opening = false;
+  $("envWrap").classList.remove("opening");
+  show("closed", true);
+  ["opened","replay","mute","noMusic"].forEach(id => show(id, false));
+  go(0);
+};
+go(0);
+</script>
+<script>
+// ===== SFX (tambahan) =====
+(() => {
+  const el = id => document.getElementById(id);
+  let ctx;
+
+  function audio() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = ctx || new AC();
+    if (ctx.state !== "running") ctx.resume();
+    return ctx;
+  }
+
+  // nada: frekuensi awal, durasi, jeda, jenis, volume, frekuensi akhir
+  function tone(f, dur = .1, delay = 0, type = "sine", vol = .15, to = f) {
+    const c = audio();
+    if (!c || (el("s4").classList.contains("active") && el("music").muted)) return;
+    const t = c.currentTime + delay;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f, t);
+    o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g);
+    g.connect(c.destination);
+    o.start(t);
+    o.stop(t + dur);
+  }
+
+  const notes = (list, gap, type, vol) =>
+    list.forEach((f, i) => tone(f, .22, i * gap, type, vol));
+
+  const sfx = {
+    click: () => tone(600, .07, 0, "sine", .12, 900),
+    flip:  () => tone(380, .09, 0, "triangle", .15, 760),
+    good:  () => notes([660, 880], .09, "sine", .18),
+    bad:   () => notes([260, 196], .12, "triangle", .2),
+    win:   () => notes([523, 659, 784, 1047], .11, "triangle", .18),
+    lose:  () => notes([392, 330, 262], .18, "sine", .18),
+    pop:   () => tone(500 + Math.random() * 300, .09, 0, "square", .08, 90),
+    tick:  () => tone(1200, .04, 0, "square", .05),
+    open:  () => { tone(250, .5, 0, "sine", .1, 900); notes([784, 988, 1319], .14, "sine", .1); }
+  };
+
+  const watch = (id, fn, opts) => new MutationObserver(fn).observe(el(id), opts);
+  const text = { childList: true };
+  const cls = { attributes: true, attributeFilter: ["class"] };
+
+  // siapkan audio di sentuhan pertama
+  document.addEventListener("pointerdown", audio, true);
+
+  // klik tombol biasa
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b || b.classList.contains("card")) return;
+    b.id === "envWrap" ? sfx.open() : sfx.click();
+  }, true);
+
+  // game 1: kartu
+  let picked = [];
+  watch("grid", list => {
+    list.forEach(m => {
+      if (m.type === "childList") { picked = []; return; }
+      const card = m.target;
+      if (!card.classList.contains("open") || picked.includes(card)) return;
+      picked.push(card);
+      sfx.flip();
+      if (picked.length === 2) {
+        const [a, b] = picked.map(c => c.querySelector(".back").textContent);
+        setTimeout(a === b ? sfx.good : sfx.bad, 250);
+        picked = [];
+      }
+    });
+  }, { childList: true, subtree: true, ...cls });
+
+  watch("win1", () => {
+    if (!el("win1").classList.contains("hidden")) setTimeout(sfx.win, 500);
+  }, cls);
+
+  // game 2: tebak kata
+  watch("msg", () => {
+    const m = el("msg").textContent;
+    if (m.startsWith("Yes")) sfx.good();
+    else if (m.startsWith("Oops")) sfx.bad();
+    else if (m.startsWith("Correct")) sfx.win();
+    else if (m.startsWith("Out of")) sfx.lose();
+  }, text);
+
+  // game 3: balon
+  el("sky").addEventListener("pointerdown", e => {
+    if (e.target.classList.contains("balloon")) sfx.pop();
+  }, true);
+
+  watch("time", () => {
+    const t = +el("time").textContent;
+    if (t > 0 && t <= 5) sfx.tick();
+  }, text);
+
+  watch("msg3", () => {
+    if (el("msg3").textContent.startsWith("Time's up")) sfx.lose();
+  }, text);
+
+  watch("toFinal", () => {
+    if (!el("toFinal").classList.contains("hidden")) sfx.win();
+  }, cls);
+})();
+</script>
+</body>
+</html>
