@@ -25,7 +25,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div class="hint" id="hint">tap layar untuk membuat cahaya</div>
 <p class="msg" id="msg"></p>
 <button class="snd" id="snd" type="button">Suara: nyala</button>
-<div class="credit">from Abangda acen</div>
+<div class="credit">from Abangda Marsen</div>
 <script>
 // ===== Fireworks · original code by @sicscod.drops =====
 // Share it without coding: yoursite/?name=Happy%20New%20Year&msg=you%20light%20up%20everything&hue=340
@@ -362,6 +362,44 @@ addEventListener("load", () => document.fonts.load(`80px "${CONFIG.font}"`).fina
   launch(W * .62, H * .24, "peony");                              // one hello firework on load
   requestAnimationFrame(frame);
 }));
+</script>
+<style>
+.gate{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(5,6,15,.94);cursor:auto}
+.gate form{width:100%;max-width:320px;text-align:center}
+.gate label{display:block;margin-bottom:18px;font:italic 500 26px/1.3 "Cormorant Garamond",Georgia,serif;color:var(--ink)}
+.gate input{width:100%;padding:12px 16px;text-align:center;font:400 16px "Figtree",sans-serif;color:var(--ink);background:transparent;border:0;border-bottom:1px solid rgba(255,190,120,.6);outline:none;user-select:text;-webkit-user-select:text}
+.gate input:focus{border-bottom-color:#ffbe78}
+.gate button{margin-top:22px;padding:11px 28px;font:600 14px "Figtree",sans-serif;color:#05060F;background:var(--ink);border:0;border-radius:99px;cursor:pointer}
+</style>
+
+<div class="gate" id="gate">
+  <form id="nameForm">
+    <label for="nama">Sopo jenengmu?</label>
+    <input id="nama" type="text" maxlength="24" placeholder="tulis namamu" autocomplete="off" required>
+    <button type="submit">Mulai</button>
+  </form>
+</div>
+
+<script>
+const gate = $("gate");
+
+// biar tap di layar nama tidak ikut meluncurkan kembang api
+["pointerdown", "touchend"].forEach(ev => gate.addEventListener(ev, e => e.stopPropagation()));
+
+$("nameForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const nama = $("nama").value.trim();
+  if (!nama) return $("nama").focus();
+
+  // masukkan nama ke isi surat
+  $("msg").textContent = CONFIG.msg.replace(/\{nama\}|yo!/, m => m === "yo!" ? `yo ${nama}!` : nama);
+
+  $("nama").blur();
+  gate.remove();
+  startAudio();
+});
+
+if (CONFIG.auto) gate.remove();
 </script>
 </body>
 </html>
