@@ -12,9 +12,9 @@ const CFG={
  from:"abangda marsen",                // nama pengirim
  wa:"6283843177932",                    // nomor WA format 628xxxx (tanpa + / spasi)
  playlist:[                // taruh mp3 sefolder dengan index.html
-   {title:"Panasea",artist:"Rumahsakit",src:"oza90wxfsrn0smwgjn4y.mp3",cover:"cover1.jpg"},
-   {title:"To the Bone",artist:"Pamungkas",src:"vujrvapi011npgilxayp.mp3",cover:"cover1.jpg"},
-   {title:"Love",artist:"Wave to Earth",src:"lagu2.mp3",cover:"cover1.jpg"},
+   {title:"Panasea",artist:"Rumahsakit",src:"oza90wxfsrn0smwgjn4y.mp3",cover:"panasea.jpe"},
+   {title:"To the Bone",artist:"Pamungkas",src:"vujrvapi011npgilxayp.mp3",cover:"tudebon.jpe"},
+   {title:"Love",artist:"Wave to Earth",src:"lagu2.mp3",cover:"love.jpe"},
  ],
  letters:[
   ["Awal mula kita kenal",`Kalo dipikir pikir mah lucu juga nyak awal awal kita kenal. Yah itu olong datang ke fotcop abangda duluan, hebat euy makasih dah mampir nyak wkwkwk.
@@ -311,17 +311,16 @@ function puzzle(){const img=`url("data:image/svg+xml,${encodeURIComponent(`<svg 
 
 /* ===== 7. MUSIC PLAYER ===== */
 const au=new Audio();let list=[...CFG.playlist],ti=0;au.volume=.7;
-function music(){show(`<h2>beberapa lagu yang ngingetin abangda ke Olong.</h2><div class="tape"><div id="cv"></div><div class="reels"><i></i><i></i></div><p class="hand" id="tt" style="color:var(--c)"></p><input id="pr" type="range" value="0" max="100" aria-label="progress"><p class="px" id="tm">0:00 / 0:00</p><button id="pv">sebelumnya</button><button id="pl">putar</button><button id="nx">berikutnya</button><p class="px">volume</p><input id="mv" type="range" max="1" step=".05" value="${au.volume}" aria-label="volume musik"></div><p>pilih mp3 dari perangkatmu:</p><input type="file" id="fi" accept="audio/*" multiple><br><button id="n">ke rumah surat ♡</button>${back}`);
+function music(){show(`<h2>beberapa lagu yang ngingetin abangda ke Olong.</h2><div class="tape"><div id="cv"></div><div class="reels"><i></i><i></i></div><p class="hand" id="tt" style="color:var(--c)"></p><input id="pr" type="range" value="0" max="100" aria-label="progress"><p class="px" id="tm">0:00 / 0:00</p><button id="pv">sebelumnya</button><button id="pl">putar</button><button id="nx">berikutnya</button><p class="px">volume</p><input id="mv" type="range" max="1" step=".05" value="${au.volume}" aria-label="volume musik"></div><button id="n">ke rumah surat ♡</button>${back}`);
  const fm=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`;
  const sync=()=>{if(!$('#pl'))return;const p=!au.paused;$('#pl').textContent=p?'pause':'play';$('.tape').classList.toggle('play',p);const d=au.duration||0;$('#pr').value=d?au.currentTime/d*100:0;$('#tm').textContent=fm(au.currentTime)+' / '+fm(d)};
- const info=()=>{const t=list[ti];$('#tt').textContent=t?`${t.title} — ${t.artist}`:'belum ada lagu, pilih file dulu ya';$('#cv').innerHTML=t&&t.cover?`<img src="${esc(t.cover)}" width="110" alt="cover">`:px('mail','#E8A6B7')};
+ const info=()=>{const t=list[ti];$('#tt').textContent=t?`${t.title} — ${t.artist}`:'belum ada lagu';$('#cv').innerHTML=t&&t.cover?`<img src="${esc(t.cover)}" width="110" alt="cover">`:px('mail','#E8A6B7')};
  const load=(i,play)=>{if(!list.length)return;ti=(i+list.length)%list.length;au.src=list[ti].src;info();S.paper();if(play)au.play().catch(()=>{})};
  au.onplay=au.onpause=au.ontimeupdate=au.onloadedmetadata=sync;au.onended=()=>load(ti+1,true);au.onerror=()=>{if($('#tt'))$('#tt').textContent='file lagunya tidak bisa dibuka'};
  info();if(!au.src&&list.length)au.src=list[ti].src;sync();
- on('#pl',()=>{if(!list.length)return $('#fi').click();au.paused?au.play().catch(()=>{}):au.pause()});
+ on('#pl',()=>{if(!list.length)return;au.paused?au.play().catch(()=>{}):au.pause()});
  on('#pv',()=>load(ti-1,true));on('#nx',()=>load(ti+1,true));
  $('#pr').oninput=e=>{if(au.duration)au.currentTime=e.target.value/100*au.duration};$('#mv').oninput=e=>au.volume=e.target.value;
- $('#fi').onchange=e=>{const f=[...e.target.files];if(!f.length)return;list=f.map(x=>({title:x.name.replace(/\.\w+$/,''),artist:'picked for you',src:URL.createObjectURL(x)}));load(0,true)};
  on('#n',()=>{unlock(4);letters()})}
 
 /* ===== 8. LETTERS ===== */
